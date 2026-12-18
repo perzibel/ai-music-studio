@@ -110,14 +110,18 @@ Use `list_instruments` to search (it shows ranges). High-quality `sfz:` instrume
 
 | Group | Instruments |
 |---|---|
-| Drums | `sfz:acoustic_drums` (real kit: rock, metal, pop, boom bap), `sfz:acoustic_drums_full` (roomier), `sfz:808_kit`, `sfz:909_kit`, `sfz:trap_kit` |
-| Keys | `sfz:grand_piano`, `sfz:rhodes`, `sfz:upright_piano` |
-| Guitar (DI → amp) | `sfz:electric_guitar`, `sfz:electric_guitar_2` (darker), `sfz:electric_guitar_mute` (palm-mute chugs) |
-| Bass (DI → amp) | `sfz:bass_guitar`, `sfz:bass_guitar_warm`, `sfz:bass_guitar_mute` |
+| Drums | `sfz:acoustic_drums` (real kit: rock, metal, pop, boom bap), `sfz:acoustic_drums_full` (roomier), `sfz:naked_drums` (punchy studio kit, 5 toms), `sfz:swirly_drums` (vintage, roomy, loose: funk/soul/jazz), `sfz:808_kit`, `sfz:909_kit`, `sfz:trap_kit` |
+| Percussion | `sfz:hand_percussion` (world: cajon on kick/snare, darbuka & frame drums on toms, shakers on hats, bongos, congas, tambourine, cowbell, agogo, claves, log drum, triangle), `sfz:body_percussion` (stomps, claps, snaps, chest/thigh slaps) — both use the normal drum names |
+| Keys | `sfz:grand_piano`, `sfz:osiris_piano` (softer, rounder), `sfz:steinway_piano` (bright, close), `sfz:rhodes`, `sfz:upright_piano`, `sfz:harpsichord`, `sfz:pipe_organ`, `sfz:pipe_organ_soft`, `sfz:chamber_organ` |
+| Guitar (acoustic) | `sfz:acoustic_guitar` (archtop, miked), `sfz:strumstick` (fingerpicked folk dulcimer-lute) |
+| Guitar (DI → amp) | `sfz:electric_guitar`, `sfz:electric_guitar_2` (darker), `sfz:electric_guitar_3` (flatwound, indie/surf), `sfz:electric_guitar_mute` (palm-mute chugs), `sfz:jazz_guitar` (archtop pickup, clean amp) |
+| Bass | `sfz:bass_guitar`, `sfz:bass_guitar_warm`, `sfz:bass_guitar_mute` (DI → amp), `sfz:upright_bass` (plucked double bass: jazz, swing, noir) |
+| Saxophones | `sfz:soprano_sax`, `sfz:alto_sax`, `sfz:tenor_sax`, `sfz:baritone_sax` |
 | Strings | `sfz:violins`, `sfz:violin_solo`, `sfz:violas`, `sfz:cellos`, `sfz:contrabass`, each with `_pizz`, `_spic` (short), `_trem`; `sfz:harp` |
 | Brass | `sfz:french_horn` (+`_stac`, `_mute`), `sfz:trumpet` (+`_vib`, `_stac`), `sfz:trombone` (+`_stac`), `sfz:tuba` (+`_stac`) |
 | Woodwinds | `sfz:flute`, `sfz:oboe`, `sfz:clarinet`, `sfz:bassoon` (each + `_stac`), `sfz:piccolo` |
-| Mallets | `sfz:glockenspiel`, `sfz:marimba`, `sfz:xylophone` |
+| Mallets & bells | `sfz:glockenspiel`, `sfz:marimba`, `sfz:xylophone`, `sfz:vibraphone`, `sfz:tubular_bells`, `sfz:music_box`, `sfz:kalimba`, `sfz:balafon` |
+| Folk, world & fantasy | `sfz:folk_harp` (Celtic), `sfz:cithara` (ancient lyre), `sfz:psaltery` (plucked medieval zither), `sfz:bowed_psaltery` (eerie glassy sustain), `sfz:recorder`, `sfz:ocarina`, `sfz:harmonica`, `sfz:erhu` (Chinese fiddle), `sfz:dan_tranh` (koto-like zither) |
 
 Stay inside each instrument's range (shown by `list_instruments`). Orchestral sections sound best with
 long legato notes and velocity/volume swells. If a library isn't installed the track falls back to a GM
@@ -220,6 +224,19 @@ Song-level `"auto_eq": false` or track-level `"auto_eq": false` turns off automa
 - Real voice-leading (melody on top, bass on bottom), long legato notes, dynamics with velocity and
   `automation.volume` swells, `humanize` timing 12-20 ms. Reverb bus `hall`; pan like an orchestra
   (violins left, cellos/basses right).
+
+### Jazz / lounge / noir – 70-140 BPM, swing 0.15-0.3
+- Drums: `sfz:swirly_drums` (ride or hats, light snare ghost notes, kick feathered), brushes feel: low velocities.
+- Bass: `sfz:upright_bass` walking quarter notes (chord tones + chromatic approach notes).
+- Comping: `sfz:jazz_guitar` or `sfz:rhodes`/`sfz:grand_piano` with 7th/9th/13th chords; colour: `sfz:vibraphone`.
+- Lead: `sfz:tenor_sax` or `sfz:alto_sax` (`vib` on long notes), `sfz:baritone_sax` for funk/ska riffs.
+
+### Fantasy / medieval / adventure game – 60-110 BPM, loudness dynamic
+- Plucks: `sfz:folk_harp`, `sfz:cithara`, `sfz:psaltery`, `sfz:strumstick`, `sfz:harpsichord` (tavern, court).
+- Winds: `sfz:recorder` (village, shire), `sfz:ocarina` (adventure theme), `sfz:flute`.
+- Colour: `sfz:music_box` / `sfz:kalimba` (magic, dreams), `sfz:bowed_psaltery` (haunted, mystery),
+  `sfz:tubular_bells` (temples, doom), `sfz:pipe_organ` (cathedral, final boss), `sfz:erhu` / `sfz:dan_tranh` (East).
+- Rhythm: `sfz:hand_percussion` (frame drum, darbuka, tambourine, shakers) instead of a drum kit.
 
 ### EDM – house 122-128, future bass/dubstep 140-150 (half-time), DnB 170-176, loudness loud or club
 - Drums: `sfz:909_kit` (house/techno) or `sfz:808_kit`, four-on-the-floor, clap on 2 & 4, open hats on off-beats,

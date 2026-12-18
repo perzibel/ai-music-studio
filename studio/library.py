@@ -29,6 +29,40 @@ LIBRARIES = {
                           "license": "CC0, Karoryfer Samples", "desc": "Electric basses recorded DI"},
     "vsco2": {"repo": "sgossner/VSCO-2-CE", "mb": 2280,
               "license": "CC0, Versilian Studios", "desc": "Orchestra: strings, brass, woodwinds, percussion"},
+    "vcsl": {"repo": "sgossner/VCSL", "mb": 3880, "license": "CC0, Versilian Studios",
+             "desc": "Versilian Community Sample Library: keys, organs, mallets, folk/world winds, world percussion"},
+    "solo_sax": {"repo": "sfzinstruments/MTG.SoloSax", "mb": 99, "license": "CC-BY 4.0, Music Technology Group (UPF)",
+                 "desc": "Soprano, alto, tenor and baritone saxophones"},
+    "shiny_guitar": {"repo": "sfzinstruments/karoryfer.shinyguitar", "mb": 351,
+                     "url": "https://github.com/sfzinstruments/karoryfer.shinyguitar/releases/download/v1.002/"
+                            "Karoryfer.Shinyguitar.v1.002.zip",
+                     "license": "CC0, Karoryfer Samples", "desc": "Archtop guitar, mic and magnetic pickup recorded"},
+    "emily_guitar": {"repo": "sfzinstruments/karoryfer.emilyguitar", "mb": 98,
+                     "url": "https://github.com/sfzinstruments/karoryfer.emilyguitar/releases/download/v1.001/"
+                            "Karoryfer.Emilyguitar.v1.001.zip",
+                     "license": "CC0, Karoryfer Samples", "desc": "Epiphone electric guitar, flatwound strings, DI"},
+    "sneaky_bass": {"repo": "sfzinstruments/karoryfer.sneakybass", "mb": 324,
+                    "url": "https://github.com/sfzinstruments/karoryfer.sneakybass/releases/download/v1.000/"
+                           "Sneakybass_v1.000.zip",
+                    "license": "CC0, Karoryfer Samples", "desc": "Late-night pizzicato double bass"},
+    "naked_drums": {"repo": "sfzinstruments/WilkinsonAudio.NakedDrums", "mb": 1222,
+                    "license": "CC-BY 4.0, Wilkinson Audio", "desc": "Naked Drums acoustic kit"},
+    "swirly_drums": {"repo": "sfzinstruments/karoryfer.swirly-drums", "mb": 828,
+                     "url": "https://github.com/sfzinstruments/karoryfer.swirly-drums/releases/download/v1.104/"
+                            "Swirly.Drums_1104.zip",
+                     "license": "CC0, Karoryfer Samples", "desc": "Swirly Drums acoustic kit"},
+    "osiris_piano": {"repo": "sfzinstruments/Osiris_Piano", "mb": 437,
+                     "url": "https://github.com/sfzinstruments/Osiris_Piano/releases/download/v0.925/Osiris_Piano_0925.zip",
+                     "license": "CC0", "desc": "Osiris grand piano"},
+    "erhu": {"repo": "sfzinstruments/aliexpress-erhu", "mb": 77,
+             "url": "https://github.com/sfzinstruments/aliexpress-erhu/releases/download/v1.000/aliexpress-erhu_v1000.zip",
+             "license": "CC0", "desc": "Chinese erhu (two-string fiddle)"},
+    "cithara": {"repo": "sfzinstruments/cithara-barbarica", "mb": 168,
+                "url": "https://github.com/sfzinstruments/cithara-barbarica/releases/download/v1.000/"
+                       "cithara-barbarica_v1000.zip",
+                "license": "CC0", "desc": "Cithara barbarica (lyre-like plucked instrument)"},
+    "body_percussion": {"repo": "sfzinstruments/body_percussion", "mb": 37, "license": "CC0",
+                        "desc": "Claps, snaps, stomps, body hits"},
 }
 
 
@@ -36,8 +70,46 @@ def _vsco(folder, short=False, release=None, desc="", rng=""):
     return {"lib": "vsco2", "auto": [folder], "short": short, "release": release, "desc": desc, "range": rng}
 
 
+def _vcsl(folder, short=False, release=None, desc="", rng="", fallback=0, shift=12):
+    # VCSL names most samples one octave below the pitch they sound (checked by pitch detection), hence shift=12
+    return {"lib": "vcsl", "auto": [folder], "short": short, "release": release, "desc": desc, "range": rng,
+            "fallback": fallback, "shift": shift}
+
+
 # GM number -> key in the Virtuosity kit (it has 2 toms and no china/clap)
 VIRTUOSITY_MAP = {50: 48, 48: 48, 47: 50, 45: 41, 43: 43, 41: 41, 52: 55, 39: 40}
+# Naked Drums: 5 toms (48 47 45 43 41), open hat on 49, crashes on 55/57, chinas on 50/52, splashes on 54/56
+NAKED_MAP = {46: 49, 49: 55, 52: 50, 55: 54, 50: 48, 48: 47, 47: 45, 45: 43, 43: 41, 39: 40, 59: 51}
+# Swirly Drums basic kit: 3 toms (47 45 41), one crash (49); open hat moved to its own key 46 by the patch below
+SWIRLY_MAP = {50: 47, 48: 47, 47: 45, 43: 41, 52: 49, 55: 49, 57: 49, 53: 51, 59: 51, 37: 40, 39: 40}
+# The kit picks hi-hat openness from a pedal CC (0 = closed); give each openness its own key instead.
+SWIRLY_PATCH = {'#include "keymaps/keymap_basic.sfz"': '#include "keymaps/keymap_basic.sfz"\n'
+                '#define $HTCLOSEKEY 85\n#define $HTLOOSEKEY 86\n#define $HTQTRKEY 87\n#define $HTHALFKEY 88\n'
+                '#define $HTOPENKEY 46\n#define $HTCLOSELO 0\n#define $HTLOOSELO 0\n#define $HTQTRLO 0\n'
+                '#define $HTHALFLO 0\n#define $HTOPENLO 0\n#define $HTCLOSEHI 127\n#define $HTLOOSEHI 127\n'
+                '#define $HTQTRHI 127\n#define $HTHALFHI 127\n'}
+# Body percussion: stomps for kicks, claps for snares, snaps for hats, chest/belly/thigh slaps for toms
+BODY_MAP = {36: 40, 35: 41, 38: 61, 40: 60, 39: 61, 37: 56, 42: 56, 44: 58, 46: 57, 54: 57, 41: 46, 43: 47,
+            45: 44, 47: 42, 48: 49, 50: 52, 49: 61, 51: 57}
+_SI, _SM = "Idiophones/Struck Idiophones/", "Membranophones/Struck Membranophones/"
+# World hand percussion from VCSL, on General MIDI drum keys
+HAND_PERC_KIT = {
+    36: [_SI + "Cajon/Cajon_hit1_*"], 38: [_SI + "Cajon/Cajon_hit2_*"], 40: [_SI + "Cajon/Cajon_hit3_*"],
+    39: [_SI + "Claps/Clap_*"], 37: [_SI + "Claves/Claves1_Hit_*"],
+    42: [_SI + "Shaker, Small/Mid_ShakerHighFaster_Down*"], 44: [_SI + "Shaker, Small/Mid_ShakerLowFaster_Up*"],
+    46: [_SI + "Tambourine 1/Tamb1_Shake_*"], 54: [_SI + "Tambourine 1/Tamb1_Hit_*"],
+    70: [_SI + "Shaker, Small/Mid_ShakerDouble_Down*"],
+    41: [_SM + "Frame Drum/HDrumL_Hit_*"], 43: [_SM + "Frame Drum/HDrumS_Hit_*"],
+    45: [_SM + "Darbuka/Darbuka_1_hit_*"], 47: [_SM + "Darbuka/Darbuka_2_hit_*"],
+    48: [_SM + "Darbuka/Darbuka_3_hit_*"], 50: [_SM + "Darbuka/Darbuka_4_hit_*"],
+    60: [_SM + "Bongos/BongoH_Hit1_*"], 61: [_SM + "Bongos/BongoL_Hit1_*"],
+    62: [_SM + "Conga/Quinto_HitN_*"], 63: [_SM + "Conga/Conga_HitFM_*"], 64: [_SM + "Conga/Tumba_HitN_*"],
+    56: [_SI + "Cowbells/Cowbell1_Normal_*"], 67: [_SI + "Agogo Bells/Agogo_High_*"],
+    68: [_SI + "Agogo Bells/Agogo_Low_*"], 75: [_SI + "Claves/Claves2_Hit_*"],
+    76: [_SI + "Slit Drum/LogDrumHi_*"], 77: [_SI + "Slit Drum/LogDrumLo_*"],
+    81: [_SI + "Triangles/Triangle1_Hit_*"], 80: [_SI + "Triangles/Triangle1_HitM_*"],
+    49: [_SI + "Finger Cymbals/*"],
+}
 
 # Instruments the AI can use as "instrument": "sfz:<name>".
 INSTRUMENTS = {
@@ -112,6 +184,90 @@ INSTRUMENTS = {
     "glockenspiel": _vsco("Percussion/Glock", True, 1.5, desc="Glockenspiel", rng="G5-C8"),
     "marimba": _vsco("Percussion/Marimba", True, 0.8, desc="Marimba", rng="C2-C7"),
     "xylophone": _vsco("Percussion/Xylo", True, 0.6, desc="Xylophone", rng="F3-C8"),
+    # --- more keys
+    "osiris_piano": {"lib": "osiris_piano", "sfz": "Programs/01-natural.sfz", "fallback": 0, "range": "A0-C8",
+                     "desc": "Osiris grand piano, natural tone: softer, rounder colour than grand_piano"},
+    "steinway_piano": _vcsl("Chordophones/Zithers/Grand Piano, Steinway B/Sus", rng="A0-C8", fallback=0, shift=0,
+                            desc="Steinway B grand, close-miked: bright, detailed (pop ballads, film)"),
+    "harpsichord": _vcsl("Chordophones/Zithers/Harpsichord, French/Sustains", release=0.25, rng="D1-C6", fallback=6,
+                         desc="French harpsichord (baroque, medieval courts, fantasy taverns, period drama)"),
+    "pipe_organ": _vcsl("Aerophones/Edge-blown Aerophones/Pipe Organ/Loud", release=0.8, rng="C2-C7", fallback=19,
+                        desc="Church pipe organ, full and loud with deep 16' bass (cathedrals, gothic, epic climaxes)"),
+    "pipe_organ_soft": _vcsl("Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet", release=0.8, rng="C2-C7",
+                             fallback=19, desc="Church pipe organ, soft flute stops (hymns, reflective pads, gentle drones)"),
+    "chamber_organ": _vcsl("Aerophones/Edge-blown Aerophones/Renaissance Organ/8'", release=0.4, rng="C2-E6",
+                           fallback=20, desc="Small renaissance chamber organ, breathy (folk, medieval, chapel)"),
+    # --- mallets & bells
+    "vibraphone": _vcsl("Idiophones/Struck Idiophones/Vibraphone/Soft Mallets", True, 1.5, rng="F3-F6",
+                        fallback=11, desc="Vibraphone, soft mallets (jazz, lo-fi, dreamy pop)"),
+    "tubular_bells": _vcsl("Idiophones/Struck Idiophones/Tubular Bells 1", True, 2.0, rng="C4-F5", fallback=14,
+                           desc="Tubular bells / chimes (church bells, weddings, dramatic hits)"),
+    # Hand chimes recorded softly; by ear they read as a music box (earshot: "a music box" z +3.8)
+    "music_box": _vcsl("Idiophones/Struck Idiophones/Hand Chimes", True, 2.0, rng="C4-C7", fallback=10,
+                       desc="Music-box / celesta-like bells (lullabies, magic, toy and dream scenes, Christmas)"),
+    "kalimba": _vcsl("Idiophones/Plucked Idiophones/Kalimba, Tanzania", True, 1.0, rng="G2-C#7", fallback=108,
+                     desc="Kalimba / mbira thumb piano (lo-fi, chill, African, cute game music)"),
+    "balafon": _vcsl("Idiophones/Struck Idiophones/Balafon/Soft Mallet", True, 0.8, rng="C#4-F6", fallback=12,
+                     desc="Balafon, West African wooden xylophone (world, tribal, jungle levels)"),
+    # --- folk & world
+    "harmonica": _vcsl("Aerophones/Free Aerophones/Harmonica-Hohner-Special20-C/Sustains/Normal", rng="C4-C7",
+                       fallback=22, desc="Blues harmonica in C (blues, country, folk, western)"),
+    "recorder": _vcsl("Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/Sustain", rng="F4-E6", fallback=74,
+                      desc="Baroque alto recorder (medieval, renaissance, village/shire themes)"),
+    "ocarina": _vcsl("Aerophones/Edge-blown Aerophones/Ocarina, Typical/Sustains/Sus", rng="A4-C#6", fallback=79,
+                     desc="Ocarina (fantasy adventure, Zelda-like, pastoral)"),
+    "folk_harp": _vcsl("Chordophones/Composite Chordophones/Folk Harp", True, 1.2, rng="C2-G#6", fallback=46,
+                       desc="Celtic folk harp, warm and intimate (fantasy, Celtic, lullabies)"),
+    "psaltery": _vcsl("Chordophones/Zithers/Psaltery, Bowed and Plucked/Pluck", True, 1.0, rng="A#4-F#6",
+                      fallback=15, desc="Plucked psaltery, bright medieval zither (fantasy, early music)"),
+    "bowed_psaltery": _vcsl("Chordophones/Zithers/Psaltery, Bowed and Plucked/LongBow", release=0.6, rng="A#4-F#6",
+                            fallback=49, desc="Bowed psaltery, eerie glass-harp-like sustain (dark fantasy, mystery, ghosts)"),
+    "dan_tranh": _vcsl("Chordophones/Zithers/Dan Tranh/Normal", True, 1.0, rng="B2-B5", fallback=107,
+                       desc="Dan tranh, Vietnamese zither like a koto/guzheng (East Asian, serene)"),
+    "strumstick": _vcsl("Chordophones/Composite Chordophones/Strumstick/Finger", True, 1.0, rng="D3-A5", fallback=25,
+                        desc="Strumstick, fingerpicked folk dulcimer-like lute (folk, bard songs, campfire)"),
+    "erhu": {"lib": "erhu", "sfz": "Programs/02-erhu_long.sfz", "fallback": 110, "range": "D4-A5",
+             "key_offset": -12, "bend_range": 12,  # sounds an octave above the key
+             "desc": "Erhu, Chinese two-string fiddle (East Asian, wuxia, sorrowful leads)"},
+    "cithara": {"lib": "cithara", "sfz": "Programs/02-cithara_barbarica_finger.sfz", "fallback": 46, "range": "E4-C6",
+                "key_offset": -12, "bend_range": 12,  # sounds an octave above the key
+                "desc": "Cithara barbarica, ancient lyre played with fingers (fantasy, ancient Greece/Rome, bards)"},
+    # --- acoustic & more electric guitars
+    "acoustic_guitar": {"lib": "shiny_guitar", "sfz": "Programs/main.sfz", "fallback": 25, "range": "E2-E6",
+                        "patch": {"$sample_dir/": "../Samples/", "set_cc100=0": "set_cc100=127"},
+                        "desc": "Archtop guitar, microphone (acoustic): jazz, folk, singer-songwriter"},
+    "jazz_guitar": {"lib": "shiny_guitar", "sfz": "Programs/main.sfz", "amp": "clean", "fallback": 26,
+                    "range": "E2-E6", "patch": {"$sample_dir/": "../Samples/"},
+                    "desc": "Archtop guitar, pickup DI + clean amp (jazz, soul, smooth chords)"},
+    "electric_guitar_3": {"lib": "emily_guitar", "sfz": "emily_basic.sfz", "amp": "indie", "fallback": 27,
+                          "range": "E2-E6",
+                          "desc": "Epiphone electric, flatwound strings, DI + amp (indie, surf, garage, punk)"},
+    # --- more basses
+    "upright_bass": {"lib": "sneaky_bass", "sfz": "Programs/02-sneakybass_pluck.sfz", "fallback": 32, "bend_range": 12,
+                     "key_offset": 12,  # mapped at written pitch; a double bass sounds an octave lower
+                     "range": "C1-C4", "desc": "Upright double bass, plucked (late-night jazz, swing, noir, lo-fi)"},
+    # --- saxophones
+    "soprano_sax": {"lib": "solo_sax", "sfz": "MTG Solo Saxophones/MTG Soprano Sax.sfz", "fallback": 64,
+                    "range": "G#3-E6", "desc": "Soprano saxophone (smooth jazz, bright melodies)"},
+    "alto_sax": {"lib": "solo_sax", "sfz": "MTG Solo Saxophones/MTG Alto Sax.sfz", "fallback": 65,
+                 "range": "C#3-A5", "desc": "Alto saxophone (jazz, funk, pop and R&B solos)"},
+    "tenor_sax": {"lib": "solo_sax", "sfz": "MTG Solo Saxophones/MTG Tenor Sax.sfz", "fallback": 66,
+                  "range": "G#2-E5", "desc": "Tenor saxophone (jazz, soul, rock'n'roll, noir)"},
+    "baritone_sax": {"lib": "solo_sax", "sfz": "MTG Solo Saxophones/MTG Baritone Sax.sfz", "fallback": 67,
+                     "range": "C2-A4", "desc": "Baritone saxophone (funk riffs, horn-section bottom, ska)"},
+    # --- more drum kits & percussion
+    "naked_drums": {"lib": "naked_drums", "sfz": "Wilkinson Audio/Naked Drums/Stereo/Naked Drums OH.sfz",
+                    "drums": True, "drum_map": NAKED_MAP, "fallback_kit": "Room",
+                    "desc": "Second acoustic kit, punchy studio sound (pop, rock, indie): 5 toms, 2 crashes, china"},
+    "swirly_drums": {"lib": "swirly_drums", "sfz": "Programs/Basic_kit.sfz", "drums": True, "drum_map": SWIRLY_MAP,
+                     "patch": SWIRLY_PATCH, "fallback_kit": "Room",
+                     "desc": "Third acoustic kit, vintage roomy and loose (funk, soul, indie, jazz): 3 toms"},
+    "hand_percussion": {"lib": "vcsl", "kit_map": HAND_PERC_KIT, "drums": True, "fallback_kit": 0,
+                        "desc": "World hand percussion: cajon (kick/snare), darbuka & frame drums (toms), bongos, "
+                                "congas, shakers (hats), tambourine, cowbell, agogo, claves, log drum, triangle"},
+    "body_percussion": {"lib": "body_percussion", "sfz": "Programs/body.sfz", "drums": True, "drum_map": BODY_MAP,
+                        "fallback_kit": 0,
+                        "desc": "Body percussion: stomps (kick), claps (snare), finger snaps (hats), chest/thigh slaps"},
 }
 # GM fallbacks for orchestra instruments if VSCO isn't installed
 _ORCH_FALLBACK = {"violin": 40, "viola": 41, "cello": 42, "contrabass": 43, "harp": 46, "french_horn": 60,
@@ -146,7 +302,27 @@ def resolve(name: str) -> dict:
         sfz = root / f"_auto_{name}.sfz"
         if not sfz.exists():
             sfz.write_text(automap.build_sfz([root / f for f in info["auto"]], root, short=info.get("short", False),
-                                             release=info.get("release")), encoding="utf-8")
+                                             release=info.get("release"), shift=info.get("shift", 0)),
+                           encoding="utf-8")
+        info["sfz"] = str(sfz)
+    elif "kit_map" in info:  # unpitched kit assembled from loose samples: {midi key: [globs]}
+        sfz = root / f"_kit_{name}.sfz"
+        if not sfz.exists():
+            sfz.write_text(automap.build_kit(info["kit_map"], root), encoding="utf-8")
+        info["sfz"] = str(sfz)
+    elif "patch" in info:
+        # Copy of a library program with text replacements (e.g. default CC values), written next to the
+        # original so its relative #include and sample paths still work.
+        src = root / info["sfz"]
+        sfz = src.parent / f"_patched_{name}.sfz"
+        text = src.read_text(encoding="utf-8", errors="replace")
+        for inc in info.get("inline", []):  # pull an #include'd file in so the patch can edit it too
+            body = (src.parent / inc).read_text(encoding="utf-8", errors="replace")
+            text = text.replace(f'#include "{inc}"', body)
+        for old, new in info["patch"].items():
+            text = text.replace(old, new)
+        if not sfz.exists() or sfz.read_text(encoding="utf-8", errors="replace") != text:
+            sfz.write_text(text, encoding="utf-8")
         info["sfz"] = str(sfz)
     else:
         info["sfz"] = str(root / info["sfz"])
@@ -224,7 +400,7 @@ def calibration_gain_db(name: str, info: dict) -> float:
         keys = [max(lo, mid - 12), mid - 5, mid, min(hi, mid + 4)]
     ev = []
     for i, k in enumerate(keys):
-        k = (info.get("drum_map") or {}).get(k, k)
+        k = (info.get("drum_map") or {}).get(k, k) + int(info.get("key_offset", 0))
         ev += [(int(i * 0.5 * sr), "on", k, 100), (int((i * 0.5 + 0.45) * sr), "off", k, 0)]
     audio = render_sfz(info["sfz"], ev, int(sr * (len(keys) * 0.5 + 0.5)), sr)
     rms_db = 20 * np.log10(float(np.sqrt(np.mean(audio ** 2))) + 1e-9)

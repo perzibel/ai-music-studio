@@ -2,7 +2,8 @@
 #   powershell -ExecutionPolicy Bypass -File setup.ps1                 (everything except ACE-Step, ~6 GB)
 #   powershell -ExecutionPolicy Bypass -File setup.ps1 -WithAceStep    (+ AI vocals & realism pass, ~20 GB, NVIDIA GPU)
 #   powershell -ExecutionPolicy Bypass -File setup.ps1 -Minimal        (no big sample libraries; GM fallback)
-param([switch]$WithAceStep, [switch]$Minimal)
+#   powershell -ExecutionPolicy Bypass -File setup.ps1 -WithExtras     (+ extra instruments: world/folk, saxes, more kits, ~11 GB on disk)
+param([switch]$WithAceStep, [switch]$Minimal, [switch]$WithExtras)
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
 Set-Location $root
@@ -23,6 +24,10 @@ if (-not (Test-Path "soundfonts\GeneralUser-GS.sf2")) {
 if (-not $Minimal) {
     # piano, rhodes, drums, DI guitars & basses, orchestra (~5.6 GB)
     .\.venv\Scripts\python.exe -m studio.library salamander_piano jrhodes virtuosity_drums black_green_guitars black_blue_basses vsco2
+}
+if ($WithExtras) {
+    # more colours (~11 GB on disk): world/folk/keys (VCSL), saxes, acoustic & jazz guitars, upright bass, 2 more kits...
+    .\.venv\Scripts\python.exe -m studio.library vcsl solo_sax shiny_guitar emily_guitar sneaky_bass naked_drums swirly_drums osiris_piano erhu cithara body_percussion
 }
 
 if ($WithAceStep) {

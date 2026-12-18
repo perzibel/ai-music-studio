@@ -32,7 +32,7 @@ Every track below was composed by an AI agent and rendered 100% locally by this 
 
 | Layer | Details |
 |---|---|
-| 🎹 **Real instruments** | [sfizz](https://sfz.tools/sfizz) SFZ engine + free libraries: Salamander Grand Piano, 1977 Rhodes, Virtuosity acoustic drums, Karoryfer DI guitars & basses, VSCO 2 orchestra (strings, brass, woodwinds, harp; auto-mapped), synthesized 808 / 909 / trap kits |
+| 🎹 **Real instruments** | [sfizz](https://sfz.tools/sfizz) SFZ engine + free libraries: Salamander Grand Piano, 1977 Rhodes, Virtuosity acoustic drums, Karoryfer DI guitars & basses, VSCO 2 orchestra (strings, brass, woodwinds, harp; auto-mapped), synthesized 808 / 909 / trap kits; optional extras: VCSL (harpsichord, organs, vibraphone, bells, kalimba, folk harp, recorder, ocarina, harmonica, world percussion), MTG saxophones, Karoryfer archtop/Emily guitars, upright bass, Swirly drums, erhu, cithara, body percussion, Naked Drums, Osiris piano |
 | 🔊 **Real amps** | Neural Amp Modeler captures (EVH 5150, Peavey 6505+, Mesa Mark IV, Marshall JCM900/2000, Vox AC15, Fender Twin, dUg bass preamp) + speaker cabinet IRs. Self-contained PyTorch inference, verified bit-exact against the reference implementation |
 | 🎤 **AI vocals** | Lyrics → sung vocal over your instrumental with [ACE-Step 1.5](https://github.com/ace-step/ACE-Step-1.5) (local GPU), multiple takes **auto-ranked by lyric accuracy** (local speech recognition checks what was actually sung), vocal chain (EQ, compression, delay, plate) |
 | 🎻 **Expression** | pitch bends, 808 slides, vibrato, sustain pedal, MIDI CC curves, volume/pan/filter automation, humanize, strum, double-tracked guitars, sidechain ducking |

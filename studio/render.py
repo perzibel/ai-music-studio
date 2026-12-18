@@ -215,10 +215,11 @@ def _bend_events(notes: list[Note], bend_range: float, length: int) -> tuple[lis
     return events, warnings
 
 
-def _note_events(notes: list[Note], drum_map: dict | None = None) -> list[tuple]:
+def _note_events(notes: list[Note], drum_map: dict | None = None, key_offset: int = 0) -> list[tuple]:
+    """key_offset: for sample libraries mapped an octave away from the pitch they sound."""
     ev = []
     for n in notes:
-        p = (drum_map or {}).get(n.pitch, n.pitch)
+        p = (drum_map or {}).get(n.pitch, n.pitch) + key_offset
         on = int(n.start * SR)
         ev.append((on, "on", p, n.vel))
         ev.append((max(on + 1, int((n.start + n.dur) * SR)), "off", p, 0))
@@ -260,8 +261,8 @@ def _render_soundfont(info: dict, notes: list[Note], length: int, track: dict, s
 
 def _render_sfz(info: dict, notes: list[Note], length: int, track: dict, song: dict, warn: list) -> np.ndarray:
     from .sfz import render_sfz
-    bend_range = float(track.get("bend_range", SFZ_BEND_RANGE))
-    events = _note_events(notes, info.get("drum_map"))
+    bend_range = float(track.get("bend_range", info.get("bend_range", SFZ_BEND_RANGE)))
+    events = _note_events(notes, info.get("drum_map"), int(info.get("key_offset", 0)))
     bends, w = _bend_events(notes, bend_range, length)
     events += bends
     events += [(int(t * SR), "cc", c, v) for t, c, v in cc_events(track, song)]

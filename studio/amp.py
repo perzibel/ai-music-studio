@@ -5,14 +5,16 @@ Self-contained PyTorch inference for the NAM file format (no training dependenci
 from __future__ import annotations
 
 import json
+import os
 from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-NAM_DIR = ROOT / "libraries" / "nam"
-IR_DIR = ROOT / "libraries" / "cab_irs"
+LIB_DIR = Path(os.environ.get("AI_MUSIC_LIBRARIES", ROOT / "libraries"))  # same as library.LIB_DIR
+NAM_DIR = LIB_DIR / "nam"
+IR_DIR = LIB_DIR / "cab_irs"
 NAM_SR = 48000
 
 # Friendly names -> files. The AI picks by name; users can add their own .nam / .wav files too.
